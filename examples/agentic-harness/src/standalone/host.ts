@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { boot, Container, type IQueue } from '@nucleic-se/gears';
 import { DatabaseServiceProvider } from '@nucleic-se/gears/database';
 import { validateOperationResolution, type OperationResolution, projectInstructionText, projectInstructionTargets, type ProjectInstruction, toToolResultMessage, referenceContextLifecycle, type ContextLifecycle, createHarness, inspectHarness, createHarnessExecution, compositionFingerprint, resolveContextBudget, agentContext, type ContextStrategy, type HarnessExecution, type HarnessExecutionRoles, type HarnessExtension } from '@nucleic-se/agentic/harness';
-import { executionSignal } from '@nucleic-se/agentic/runtime';
+import { DEFAULT_MAX_TOOL_CALLS_PER_TURN, executionSignal } from '@nucleic-se/agentic/runtime';
 import type { ILLMProvider, ToolCall, Message } from '@nucleic-se/agentic/llm';
 import type { IValidatedToolRuntime, ToolCallResult } from '@nucleic-se/agentic/tool-runtime';
 import { TreeStore, terminal, type Tree, type Task, type Limits, type HarnessDatabase } from './state.js';
@@ -736,7 +736,7 @@ export class StandaloneHarness {
                     return { ok: false, content: String(error), errorKind: plugin.effect === 'read' ? 'runtime' : 'unknown' };
                 }
             } };
-        await this.execution.tools(calls, { tools: runtime, signal, emit: async (event) => {
+        await this.execution.tools(calls, { tools: runtime, maxToolCallsPerTurn: DEFAULT_MAX_TOOL_CALLS_PER_TURN, signal, emit: async (event) => {
                 if (event.type !== 'tool_start' && event.type !== 'tool_end') return;
                 const call = calls.find(call => call.id === event.callId);
                 if (!call) throw new Error('Unknown batch event');

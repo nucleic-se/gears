@@ -29,7 +29,6 @@ const schemas: Record<string, z.ZodType<Record<string, unknown>>> = {
     read_artifact: z.object({ name: text(100), offset: offset.max(100000).optional() }).strict(),
 };
 function definition(name: string, description: string): ToolDefinition {
-    if (name === 'read_tool_result') return archivedToolResultDefinition();
     return { name, description, parameters: { ...z.toJSONSchema(schemas[name]), type: 'object' } as ToolDefinition['parameters'] };
 }
 export const internalDefinitions: ToolDefinition[] = [
@@ -40,7 +39,7 @@ export const internalDefinitions: ToolDefinition[] = [
     definition('schedule_self', 'Release the worker until a future time before expiresAt. Must be the last call in the response. Use save_progress first if notes need updating.'),
     definition('save_progress', 'Replace your durable working notes: decisions, constraints, evidence references and remaining work. Always retained in prepared context.'),
     definition('save_artifact', 'Save a named text artifact for this task tree. Use artifacts for longer findings and retrieve them when needed.'),
-    definition('read_tool_result', 'Retrieve exact saved text from this task’s tool history. Returns up to 8000 UTF-16 code units; continue with nextOffset. Use callId or messageIndex from a context reference. Does not rerun the original tool.'),
+    archivedToolResultDefinition(),
     definition('read_artifact', 'Read up to 12000 UTF-16 code units from a text artifact in this task tree. Offset and returned nextOffset are UTF-16 code units; use nextOffset to paginate until eof is true.'),
 ];
 export function validateInternal(name: string, args: Record<string, unknown>): Record<string, unknown> {
