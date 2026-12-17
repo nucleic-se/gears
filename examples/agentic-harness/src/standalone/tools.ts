@@ -136,7 +136,7 @@ export function internalAction(tree: Tree, task: Task, name: string, args: Recor
         }
         case 'read_tool_result': {
             return JSON.stringify(readArchivedToolResult(task.messages, {
-                messageIndex: args.messageIndex as number | undefined,
+                messageIndex: args.messageIndex as number | undefined, digest: args.digest as string | undefined,
                 callId: args.callId as string | undefined, offset: args.offset as number,
             }));
         }

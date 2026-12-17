@@ -175,6 +175,8 @@ it('delegates recoverable read context without requiring the model to grant arch
     expect(child.messages.find(m => m.role === 'tool_result' && m.toolCallId === 'source-a')?.content).toBe(evidence);
     expect(childTurns).toBe(3);
     const { internalAction } = await import('../src/standalone/tools.js');
+    expect(() => internalAction(stored, child, 'read_tool_result', { callId: 'source-a', digest: 'x'.repeat(43) }, 'stale'))
+        .toThrow('changed');
     expect(() => internalAction(stored, child, 'read_tool_result', { callId: 'spawn_agent' }, 'parent-receipt'))
         .toThrow('missing or ambiguous');
     const parent = stored.tasks[tree.id];
@@ -683,7 +685,7 @@ it('recovers referenced evidence from durable history without rerunning the sour
                     // Grow protected state; the saved source must remain retrievable after it is no longer recent.
                     return reply('', [tool('save_progress', { notes: 'Now recover the saved tail. ' + 'n'.repeat(7000) }, 'progress-again')]);
                 case 3:
-                    expect(request.messages.find(message => message.role === 'tool_result')?.content).toContain('read_tool_result({"callId":"evidence","offset":0})');
+                    expect(request.messages.find(message => message.role === 'tool_result')?.content).toContain('read_tool_result({"callId":"evidence","offset":0,"digest":"');
                     return reply('', [tool('read_tool_result', { callId: 'evidence', offset: 8000 })]);
                 default: {
                     const retrieved = request.messages.filter(message => message.role === 'tool_result' && message.toolName === 'read_tool_result').at(-1)!;

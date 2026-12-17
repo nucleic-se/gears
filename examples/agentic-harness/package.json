@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@earendil-works/pi-ai": "0.85.1",
-    "@nucleic-se/agentic": "file:../../../agentic",
+    "@nucleic-se/agentic": "github:nucleic-se/agentic#c0d53023e991461f45c40cdd75d64c9063bd0e12",
     "@nucleic-se/gears": "file:../..",
     "kysely": "^0.28.17",
     "zod": "^4.5.4"

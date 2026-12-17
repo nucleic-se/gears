@@ -8,11 +8,9 @@ the simplicity and reliability criteria that guide this composition.
 
 ## Run the standalone agent
 
-From the Gears repository (requires a sibling Agentic checkout and Node >=22.14):
+From the Gears repository (requires Node >=22.14 and access to the pinned Agentic repository):
 
 ```sh
-npm --prefix ../agentic install
-npm --prefix ../agentic run build
 npm install
 npm run build
 npm --prefix examples/agentic-harness ci
