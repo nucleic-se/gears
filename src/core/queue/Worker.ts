@@ -148,15 +148,13 @@ export class Worker {
         const updateMetrics = async () => {
             if (!this.running || !this.metrics) return;
             try {
-                const stats = await this.queue.stats();
+                const counts = this.queue.statusCounts
+                    ? await this.queue.statusCounts(['pending', 'processing', 'failed'])
+                    : (await this.queue.stats()).overview;
 
-                // Overall gauges
-                await this.metrics.gauge('queue.depth.pending', stats.overview.pending || 0);
-                await this.metrics.gauge('queue.depth.processing', stats.overview.processing || 0);
-                await this.metrics.gauge('queue.depth.failed', stats.overview.failed || 0);
-
-                // Per-type gauges (only if significant? let's do top 5 types or all?)
-                // For now, logging all might be heavy if many types. Let's just do totals.
+                await this.metrics.gauge('queue.depth.pending', counts.pending || 0);
+                await this.metrics.gauge('queue.depth.processing', counts.processing || 0);
+                await this.metrics.gauge('queue.depth.failed', counts.failed || 0);
             } catch (e) {
                 // ignore metrics errors
             }

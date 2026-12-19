@@ -597,6 +597,18 @@ export class SQLiteQueue implements IQueue {
         return result.changes;
     }
 
+    async statusCounts(statuses: readonly Job['status'][]): Promise<Partial<Record<Job['status'], number>>> {
+        if (statuses.length === 0) return {};
+        const placeholders = statuses.map(() => '?').join(', ');
+        const rows = this.db.prepare(`
+            SELECT status, COUNT(*) AS count
+            FROM jobs
+            WHERE status IN (${placeholders})
+            GROUP BY status
+        `).all(...statuses) as { status: Job['status']; count: number }[];
+        return Object.fromEntries(rows.map(row => [row.status, row.count]));
+    }
+
     async stats(): Promise<{
         overview: Record<string, number>;
         breakdown: Record<string, Record<string, number>>;
