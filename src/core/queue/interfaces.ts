@@ -77,6 +77,8 @@ export interface IQueue {
     retry(jobId: string, delayMs: number, lastError?: string, claimToken?: string): Promise<void>;
     heartbeat(jobId: string, claimToken?: string): Promise<void>;
     recover(timeoutMs: number): Promise<number>;
+    /** Efficient totals for selected statuses, when supported by the queue backend. */
+    statusCounts?(statuses: readonly Job['status'][]): Promise<Partial<Record<Job['status'], number>>>;
     stats(): Promise<{
         overview: Record<string, number>;
         breakdown: Record<string, Record<string, number>>;
